@@ -1,0 +1,523 @@
+@import "tailwindcss";
+
+/* Design system — "follow the thread" (hybrid cinematic, Phase 1)
+   Identity unchanged: near-black ink #0A0A0B, off-white paper #F4F2ED,
+   muted #A9A7A1, hairline #26262B, amber accent #E9A23B (labels, nodes,
+   active states, primary CTA).
+   Cinematic layer (from the reference study): controlled coral #FF5C5C for
+   intro/highlights, tech cyan-blue #58B4E8 for diagrams/system signals,
+   semantic success/warn/danger, glass windows, film grain, dot grids.
+   Fonts: Space Grotesk (display), Inter (body), JetBrains Mono (labels),
+   Instrument Serif (editorial italics).
+   Spacing: strict 8px grid — sections py-24 md:py-32, gaps 16/24/32/48.
+   Motion tokens live in src/lib/motion.ts (film + entrance easings). */
+
+@theme {
+  /* --- Core surfaces and text (identity, unchanged) --- */
+  --color-ink: #0a0a0b;
+  --color-ink-2: #121214;
+  --color-ink-3: #17171c;
+  --color-paper: #f4f2ed;
+  --color-muted: #a9a7a1;
+  --color-line: #26262b;
+  --color-line-strong: #3b3b44;
+
+  /* --- Identity accent (amber) + cinematic accent (coral) + tech (cyan) --- */
+  --color-accent: #e9a23b;
+  --color-accent-ink: #1a1206;
+  --color-coral: #ff5c5c;
+  --color-coral-ink: #2b0a0a;
+  --color-tech: #58b4e8;
+
+  /* --- Semantic states --- */
+  --color-success: #34d399;
+  --color-warn: #f0b429;
+  --color-danger: #e5484d;
+
+  /* --- Focus --- */
+  --color-focus: #f2b055;
+
+  /* --- Type families --- */
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+
+  /* --- Type scale (responsive display text, fixed UI text) --- */
+  --text-display: clamp(2.75rem, 5.5vw + 1rem, 4.5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.03em;
+  --text-title: clamp(1.75rem, 2.5vw + 1rem, 2.75rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.02em;
+  --text-lede: clamp(1.0625rem, 0.4vw + 0.95rem, 1.25rem);
+  --text-lede--line-height: 1.65;
+  --text-eyebrow: 0.6875rem;
+
+  /* --- Elevation, shadows and ambient glows --- */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -28px rgba(0, 0, 0, 0.9);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.45), 0 24px 60px -30px rgba(0, 0, 0, 0.95);
+  --shadow-window: 0 1px 2px rgba(0, 0, 0, 0.5), 0 32px 72px -36px rgba(0, 0, 0, 1);
+  --shadow-glow-amber: 0 0 48px -16px rgba(233, 162, 59, 0.45);
+  --shadow-glow-coral: 0 0 48px -16px rgba(255, 92, 92, 0.4);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    @apply bg-ink text-paper font-sans antialiased overflow-x-hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  /* Visible focus for keyboard users — never remove */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent);
+  }
+}
+
+/* Word-mask reveal used by the hero (transform-only, GPU cheap) */
+.mask-line {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.mask-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Cinematic intro: volumetric shafts drift and breathe. The rotation comes
+   from the inline style, so the keyframes animate opacity only. */
+.intro-shaft {
+  animation: intro-shaft 11s ease-in-out infinite;
+}
+@keyframes intro-shaft {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* Pre-paint guard (see the inline script in index.html): never flash the
+   intro overlay for visitors who already saw it this session. The script
+   fails safe when storage is blocked, in which case React decides instead. */
+html.cj-intro-seen .intro-overlay {
+  display: none;
+}
+
+/* Primary button magnetic target — JS translates, CSS only transitions transform */
+.magnetic {
+  will-change: transform;
+  transition: transform 0.25s ease-out, background-color 0.25s ease, color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+/* Hero: floating evidence windows bob gently; duration is set inline per depth */
+.animate-floaty {
+  animation: floaty 5s ease-in-out infinite;
+}
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Hero: scroll-cue bar travelling down its track */
+@keyframes scrollcue {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(300%);
+  }
+}
+
+/* Case-study image zoom (transform-only) */
+.zoom-img {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .zoom-img {
+  transform: scale(1.04);
+}
+
+/* "View case study" cue slides in on hover */
+.case-cue {
+  transform: translateY(8px);
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+.group:hover .case-cue,
+.group:focus-within .case-cue {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Phase 1 — shared cinematic surface + typography components
+   ========================================================================== */
+
+@layer components {
+  /* --- Eyebrow: small mono system label above headings --- */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* --- Display headings --- */
+  .display {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+    font-weight: 700;
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+    font-weight: 600;
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: var(--text-lede);
+    line-height: var(--text-lede--line-height);
+    color: var(--color-muted);
+  }
+  /* Serif italic emphasis for editorial phrases inside titles/statements */
+  .editorial {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  /* --- Card: translucent hairline surface with a fine top-edge highlight --- */
+  .card {
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 8%, transparent);
+    border-radius: 0.75rem;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 4%, transparent), transparent 40%),
+      var(--color-ink-2);
+    box-shadow: var(--shadow-card);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset-inline: 1rem;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-paper) 22%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+  .card-interactive {
+    transition:
+      border-color 0.3s ease,
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .card-interactive:hover {
+    border-color: color-mix(in srgb, var(--color-paper) 16%, transparent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* --- Pills: decorative chips by default; tones only for real semantics --- */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent);
+    border-radius: 9999px;
+    padding: 0.25rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--color-muted);
+    background: color-mix(in srgb, var(--color-paper) 4%, transparent);
+  }
+  .pill[data-tone="accent"] {
+    color: var(--color-accent);
+    border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  }
+  .pill[data-tone="coral"] {
+    color: var(--color-coral);
+    border-color: color-mix(in srgb, var(--color-coral) 40%, transparent);
+    background: color-mix(in srgb, var(--color-coral) 10%, transparent);
+  }
+  .pill[data-tone="tech"] {
+    color: var(--color-tech);
+    border-color: color-mix(in srgb, var(--color-tech) 40%, transparent);
+    background: color-mix(in srgb, var(--color-tech) 10%, transparent);
+  }
+  .pill[data-tone="success"] {
+    color: var(--color-success);
+    border-color: color-mix(in srgb, var(--color-success) 40%, transparent);
+    background: color-mix(in srgb, var(--color-success) 10%, transparent);
+  }
+  .pill[data-tone="warn"] {
+    color: var(--color-warn);
+    border-color: color-mix(in srgb, var(--color-warn) 40%, transparent);
+    background: color-mix(in srgb, var(--color-warn) 10%, transparent);
+  }
+  .pill[data-tone="danger"] {
+    color: var(--color-danger);
+    border-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
+    background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  }
+
+  /* --- Buttons: shared primary / secondary / ghost --- */
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    border: 1px solid transparent;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease,
+      filter 0.25s ease,
+      opacity 0.25s ease;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+  .btn-secondary {
+    border-color: var(--color-line);
+    background: transparent;
+    color: var(--color-paper);
+  }
+  .btn-secondary:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-muted);
+  }
+  .btn-ghost:hover {
+    color: var(--color-paper);
+    background: color-mix(in srgb, var(--color-paper) 6%, transparent);
+  }
+  .btn:disabled,
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-ghost:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* --- Icon chip: compact tech/skill chip with an optional brand mark --- */
+  .icon-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 10%, transparent);
+    border-radius: 0.375rem;
+    padding: 0.3rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--color-paper);
+    background: color-mix(in srgb, var(--color-paper) 3%, transparent);
+  }
+  .icon-chip svg {
+    color: var(--color-muted);
+  }
+  .icon-chip-sm {
+    padding: 0.22rem 0.45rem;
+    font-size: 0.65rem;
+  }
+
+  /* --- Glass window: dark translucent panel with chrome --- */
+  .glass-window {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 10%, transparent);
+    border-radius: 0.875rem;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 5%, transparent), transparent 30%),
+      color-mix(in srgb, var(--color-ink-2) 82%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-window);
+  }
+  .glass-window::before {
+    content: "";
+    position: absolute;
+    inset-inline: 1.25rem;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-paper) 26%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+  .glass-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-paper) 7%, transparent);
+  }
+  .glass-dots {
+    display: inline-flex;
+    gap: 0.375rem;
+  }
+  .glass-dots span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-paper) 16%, transparent);
+  }
+
+  /* --- Dot grid: diagram/panel backdrop --- */
+  .dot-grid {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-paper) 10%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+  }
+}
+
+/* ==========================================================================
+   Phase 4 — managed smooth scrolling + technology marquee
+   ========================================================================== */
+
+/* Lenis owns scrolling while it is active (homepage, motion allowed). These
+   mirrors of the library stylesheet keep the CSS smooth fallback from
+   fighting the JS scroller, and leave nested scrollables marked
+   data-lenis-prevent untouched. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Technology marquee — one CSS keyframe animation per row, counter-directed;
+   the band pauses while the pointer is over it or focus is inside it. */
+.marquee-track {
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+.marquee-track[data-direction="right"] {
+  animation-direction: reverse;
+}
+.marquee-band:hover .marquee-track,
+.marquee-band:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* --- Film grain: static, subtle, pointer-transparent --- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

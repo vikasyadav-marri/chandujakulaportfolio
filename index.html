@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Pre-paint guard: if the cinematic intro was already seen this session,
+      // mark the document so the overlay can never flash. Fails safely (the
+      // React provider decides at runtime) when sessionStorage is unavailable.
+      try {
+        if (sessionStorage.getItem("cj-intro-seen") === "1") {
+          document.documentElement.classList.add("cj-intro-seen");
+        }
+      } catch (e) {
+        /* storage unavailable */
+      }
+    </script>
+    <title>Chandu Jakkula | Java Backend Developer</title>
+    <meta
+      name="description"
+      content="Chandu Jakkula — Java Backend Developer in Karimnagar, Telangana, India building Spring Boot REST APIs & MySQL apps. Open to internship or entry-level roles."
+    />
+    <!-- TODO: Replace placeholder canonical and OG URLs with the deployed production domain -->
+    <link rel="canonical" href="https://chandu-jakkula.vercel.app/" />
+    <meta property="og:title" content="Chandu Jakkula | Java Backend Developer" />
+    <meta
+      property="og:description"
+      content="Java Backend Developer in Karimnagar, Telangana, India building REST APIs with Spring Boot, Spring Data JPA, and MySQL. Seeking internship or entry-level roles."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://chandu-jakkula.vercel.app/" />
+    <meta property="og:image" content="/og-image.webp" />
+    <meta property="og:image:alt" content="Chandu Jakkula — Java Backend Developer portfolio preview" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Chandu Jakkula | Java Backend Developer" />
+    <meta
+      name="twitter:description"
+      content="Java Backend Developer building REST APIs with Spring Boot, Spring Data JPA, JDBC, and MySQL."
+    />
+    <meta name="twitter:image" content="/og-image.webp" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="robots" content="index, follow" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Chandu Jakkula",
+        "jobTitle": "Java Backend Developer",
+        "url": "https://chandu-jakkula.vercel.app/",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Karimnagar",
+          "addressRegion": "Telangana",
+          "addressCountry": "IN"
+        },
+        "email": "mailto:jakkulachandu88@gmail.com",
+        "telephone": "+91 79819 91145",
+        "knowsAbout": [
+          "Java",
+          "Spring Boot",
+          "Spring Data JPA",
+          "Hibernate",
+          "REST APIs",
+          "JDBC",
+          "MySQL",
+          "SQL",
+          "Layered Architecture",
+          "DTO Pattern"
+        ],
+        "sameAs": [
+          "https://github.com/chandu278",
+          "https://www.linkedin.com/in/chandu-jakkula"
+        ]
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chandu-jakkula.vercel.app/sitemap.xml

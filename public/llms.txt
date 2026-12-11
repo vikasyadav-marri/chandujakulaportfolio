@@ -1,0 +1,35 @@
+# Chandu Jakkula
+
+Java Backend Developer building REST APIs and database-driven applications with Spring Boot, Spring Data JPA (Hibernate), JDBC, and MySQL.
+Based in Karimnagar, Telangana, India. Seeking a Backend Developer Internship or Entry-Level Java Developer role.
+
+- GitHub: https://github.com/chandu278
+- LinkedIn: https://www.linkedin.com/in/chandu-jakkula
+- Email: jakkulachandu88@gmail.com
+- Phone: +91 79819 91145
+- Resume: /resume.pdf
+
+## MCP Server
+
+This portfolio exposes a live Model Context Protocol (MCP) server.
+Endpoint: https://chandu-jakkula.vercel.app/api/mcp
+Transport: Streamable HTTP (stateless, JSON-RPC 2.0)
+Protocol version: 2024-11-05
+
+Available tools:
+- get_profile: Public identity, role, location, contact links
+- get_experience: Education details and certifications
+- list_projects: Summary of all backend projects
+- get_project_details: Full case-study depth for a slug (problem, approach, decisions, tradeoffs)
+- get_skills: Skill groups by category and engineering capabilities
+- get_certifications: Certification list
+
+Playground: https://chandu-jakkula.vercel.app/mcp
+
+## Projects
+- Library Management System (Spring Boot, Spring Data JPA (Hibernate), MySQL, REST API): 10+ REST APIs, DTO pattern, entity-to-DTO mapping, Jakarta Bean Validation, author/category search, dynamic title/price sorting, global exception handling, strict Controller/Service/Repository/DTO/Mapper/Exception Handling layers.
+- Banking Management System (Java, JDBC, MySQL, OOP, Exception Handling): Console app covering account creation, deposit, withdrawal, balance inquiry, transaction history; Model/DAO/Service OOP layers; parameterized SQL queries preventing SQL injection; transaction validation and exception handling.
+
+## Education & Certifications
+- B.Tech in Computer Science and Engineering — JNTUH University College of Engineering, Manthani (Karimnagar, Telangana) · Sept 2023 – May 2027 (Expected).
+- Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate — Oracle, 2025.
