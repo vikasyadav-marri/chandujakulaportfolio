@@ -41,11 +41,14 @@ import {
 // ---------------------------------------------------------------------------
 
 /** Vercel adds x-vercel-forwarded-for; plain Origin is still reliable for CORS. */
-function isAllowedOrigin(origin: string | undefined): boolean {
+function isAllowedOrigin(origin: string | undefined, host?: string): boolean {
   if (!origin) return true; // Server-to-server calls (MCP Inspector, curl)
+  if (host && (origin === `https://${host}` || origin === `http://${host}`)) {
+    return true; // Same-origin requests on any Vercel preview or production domain
+  }
   const allowed = [
-    // TODO: Update with final custom domain / Vercel production URL once deployed.
     /^https:\/\/chandu-jakkula\.vercel\.app$/,
+    /^https:\/\/chandujakulaportfolio(-[a-z0-9-]+)?\.vercel\.app$/,
     /^http:\/\/localhost:\d+$/,
     /^http:\/\/127\.0\.0\.1:\d+$/,
     // MCP Inspector development endpoint
@@ -56,7 +59,8 @@ function isAllowedOrigin(origin: string | undefined): boolean {
 
 function setCORSHeaders(req: VercelRequest, res: VercelResponse): void {
   const origin = req.headers["origin"] as string | undefined;
-  if (isAllowedOrigin(origin)) {
+  const host = req.headers["host"] as string | undefined;
+  if (isAllowedOrigin(origin, host)) {
     res.setHeader("Access-Control-Allow-Origin", origin ?? "*");
   } else {
     res.setHeader("Access-Control-Allow-Origin", "null");
@@ -64,7 +68,7 @@ function setCORSHeaders(req: VercelRequest, res: VercelResponse): void {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, Accept, mcp-session-id"
+    "Content-Type, Accept, mcp-session-id, mcp-protocol-version"
   );
   res.setHeader("Access-Control-Max-Age", "86400");
 }
@@ -455,7 +459,8 @@ export default async function handler(
 
   // Origin check for browser-origin requests
   const origin = req.headers["origin"] as string | undefined;
-  if (origin && !isAllowedOrigin(origin)) {
+  const host = req.headers["host"] as string | undefined;
+  if (origin && !isAllowedOrigin(origin, host)) {
     res
       .status(403)
       .json({ error: "CORS: origin not permitted for this endpoint." });
@@ -465,17 +470,24 @@ export default async function handler(
   try {
     const server = buildServer();
 
-    // Stateless mode: sessionIdGenerator: undefined
-    // Required for Vercel serverless — no shared in-memory session store.
+    // Stateless mode with direct JSON responses: avoids SSE ReadableStream
+    // buffering/truncation issues in serverless while keeping Streamable HTTP
+    // semantics (202 Accepted for notifications, application/json for RPC).
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
+      enableJsonResponse: true,
     });
 
     await server.connect(transport);
 
+    const parsedBody =
+      req.body !== undefined && req.body !== "" && !Buffer.isBuffer(req.body)
+        ? req.body
+        : undefined;
+
     // handleRequest accepts the Node.js IncomingMessage / ServerResponse.
     // Vercel's req/res are compatible with Node's http module.
-    await transport.handleRequest(req as never, res as never, req.body);
+    await transport.handleRequest(req as never, res as never, parsedBody);
   } catch (err) {
     // Log diagnostics server-side; return a generic public error so internal
     // exception messages, stack traces or paths never reach the browser.

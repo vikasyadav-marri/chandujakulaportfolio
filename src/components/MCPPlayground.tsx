@@ -78,6 +78,31 @@ function mcpHeaders(): Record<string, string> {
   };
 }
 
+function extractShortReason(res: Response, bodyText: string): string {
+  const trimmed = bodyText.trim();
+  if (!trimmed) {
+    return res.statusText || "Empty response body";
+  }
+  try {
+    const parsed = JSON.parse(trimmed) as {
+      error?: string | { message?: string };
+      message?: string;
+    };
+    if (typeof parsed.error === "string" && parsed.error.trim()) {
+      return parsed.error.trim();
+    }
+    if (parsed.error && typeof parsed.error === "object" && parsed.error.message) {
+      return parsed.error.message;
+    }
+    if (typeof parsed.message === "string" && parsed.message.trim()) {
+      return parsed.message.trim();
+    }
+  } catch {
+    // Non-JSON error body — fall back to a concise single-line snippet.
+  }
+  return trimmed.replace(/\s+/g, " ").slice(0, 140);
+}
+
 async function mcpPost<T>(method: string, params?: unknown): Promise<T> {
   const toolName =
     method === "tools/call" &&
@@ -101,17 +126,20 @@ async function mcpPost<T>(method: string, params?: unknown): Promise<T> {
       body,
     });
 
+    const text = await res.text().catch(() => "");
+
     if (!res.ok) {
-      const text = await res.text().catch(() => res.statusText);
-      throw new Error(`HTTP ${res.status}: ${text}`);
+      const reason = extractShortReason(res, text);
+      throw new Error(`HTTP ${res.status}: ${reason}`);
     }
 
     const contentType = res.headers.get("content-type") ?? "";
 
     // Handle SSE (server-sent events) — read until we get our result
     if (contentType.includes("text/event-stream")) {
-      const text = await res.text();
-      // Parse SSE — find the `data:` line matching our request id
+      if (!text.trim()) {
+        throw new Error(`HTTP ${res.status}: Empty SSE response`);
+      }
       const lines = text.split("\n");
       for (const line of lines) {
         if (line.startsWith("data:")) {
@@ -134,13 +162,31 @@ async function mcpPost<T>(method: string, params?: unknown): Promise<T> {
       throw new Error("No matching response in SSE stream");
     }
 
-    // Standard JSON response
-    const json = (await res.json()) as {
+    // Standard JSON response — only parse when body is non-empty
+    if (!text.trim()) {
+      throw new Error(
+        `HTTP ${res.status}: ${res.statusText || "Empty response body"}`
+      );
+    }
+
+    let json: {
       result?: T;
       error?: { message: string; code?: number };
     };
+    try {
+      json = JSON.parse(text) as {
+        result?: T;
+        error?: { message: string; code?: number };
+      };
+    } catch {
+      throw new Error(`HTTP ${res.status}: Invalid JSON response`);
+    }
+
     if (json.error) throw new Error(json.error.message);
-    return json.result as T;
+    if (json.result === undefined) {
+      throw new Error(`HTTP ${res.status}: Missing JSON-RPC result`);
+    }
+    return json.result;
   });
 }
 
@@ -149,11 +195,17 @@ async function mcpPost<T>(method: string, params?: unknown): Promise<T> {
  * The server replies 202 Accepted with an empty body.
  */
 async function mcpNotify(method: string, params?: unknown): Promise<void> {
-  await fetch(MCP_ENDPOINT, {
+  const res = await fetch(MCP_ENDPOINT, {
     method: "POST",
     headers: mcpHeaders(),
     body: JSON.stringify({ jsonrpc: "2.0", method, params: params ?? {} }),
   });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    const reason = extractShortReason(res, text);
+    throw new Error(`HTTP ${res.status}: ${reason}`);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -190,6 +242,7 @@ function useMcpClient() {
       const toolsResult = await mcpPost<{ tools: McpTool[] }>("tools/list");
       setTools(toolsResult.tools ?? []);
     } catch (err) {
+      setTools([]);
       setConnection({
         status: "error",
         error: err instanceof Error ? err.message : "Connection failed",
@@ -198,6 +251,7 @@ function useMcpClient() {
   }, []);
 
   const disconnect = useCallback(() => {
+    _protocolVersion = null;
     setConnection({ status: "idle" });
     setTools([]);
   }, []);

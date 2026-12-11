@@ -267,6 +267,8 @@ describe("HTTP-layer guards", () => {
   it("allows an allowed Origin", async () => {
     const res = await rpc("initialize", {}, { origin: "https://chandu-jakkula.vercel.app" });
     expect(res.status).toBe(200);
+    const repoRes = await rpc("initialize", {}, { origin: "https://chandujakulaportfolio.vercel.app" });
+    expect(repoRes.status).toBe(200);
   });
 
   it("rejects a non-JSON Content-Type with 415", async () => {
