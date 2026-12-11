@@ -24,6 +24,8 @@ import { z } from "zod";
 // Portfolio data — imported from the canonical single source of truth.
 // No data is invented; everything is backed by the resume or linked repos.
 // ---------------------------------------------------------------------------
+// Note: .js extension is required for Node ESM after @vercel/node compiles
+// TypeScript files (.ts -> .js) when package.json has "type": "module".
 import {
   profile,
   experience,
@@ -34,7 +36,7 @@ import {
   moreProjects,
   capabilities,
   proofMetrics,
-} from "../src/data/portfolio.ts";
+} from "../src/data/portfolio.js";
 
 // ---------------------------------------------------------------------------
 // Security helpers
@@ -431,43 +433,64 @@ Be precise and cite tool results. Avoid generic praise.`,
 // Vercel handler
 // ---------------------------------------------------------------------------
 
+function sendJson(res: VercelResponse, status: number, body: unknown): void {
+  if (res.writableEnded) return;
+  if (!res.headersSent) {
+    res.statusCode = status;
+    res.setHeader("Content-Type", "application/json");
+  }
+  res.end(JSON.stringify(body));
+}
+
+function sendJsonRpcError(
+  res: VercelResponse,
+  status: number,
+  code: number,
+  message: string
+): void {
+  sendJson(res, status, {
+    jsonrpc: "2.0",
+    error: { code, message },
+    id: null,
+  });
+}
+
 export default async function handler(
   req: VercelRequest,
   res: VercelResponse
 ): Promise<void> {
-  // CORS preflight
-  if (req.method === "OPTIONS") {
-    setCORSHeaders(req, res);
-    res.status(204).end();
-    return;
-  }
-
-  setCORSHeaders(req, res);
-
-  // Only POST is the MCP protocol method
-  if (req.method !== "POST") {
-    res.status(405).json({ error: "Method not allowed. MCP requires POST." });
-    return;
-  }
-
-  // Request-size guard (~512 KB)
-  const contentLength = parseInt(req.headers["content-length"] ?? "0", 10);
-  if (contentLength > 512_000) {
-    res.status(413).json({ error: "Request entity too large." });
-    return;
-  }
-
-  // Origin check for browser-origin requests
-  const origin = req.headers["origin"] as string | undefined;
-  const host = req.headers["host"] as string | undefined;
-  if (origin && !isAllowedOrigin(origin, host)) {
-    res
-      .status(403)
-      .json({ error: "CORS: origin not permitted for this endpoint." });
-    return;
-  }
-
   try {
+    // CORS preflight
+    if (req.method === "OPTIONS") {
+      setCORSHeaders(req, res);
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
+
+    setCORSHeaders(req, res);
+
+    // Only POST is the MCP protocol method
+    if (req.method !== "POST") {
+      sendJson(res, 405, { error: "Method not allowed. MCP requires POST." });
+      return;
+    }
+
+    // Request-size guard (~512 KB)
+    const contentLength = parseInt(req.headers["content-length"] ?? "0", 10);
+    if (contentLength > 512_000) {
+      sendJson(res, 413, { error: "Request entity too large." });
+      return;
+    }
+
+    // Origin check for browser-origin requests
+    const origin = req.headers["origin"] as string | undefined;
+    const host = req.headers["host"] as string | undefined;
+    if (origin && !isAllowedOrigin(origin, host)) {
+      sendJson(res, 403, { error: "CORS: origin not permitted for this endpoint." });
+      return;
+    }
+
     const server = buildServer();
 
     // Stateless mode with direct JSON responses: avoids SSE ReadableStream
@@ -481,19 +504,23 @@ export default async function handler(
     await server.connect(transport);
 
     const parsedBody =
-      req.body !== undefined && req.body !== "" && !Buffer.isBuffer(req.body)
-        ? req.body
+      req.body !== undefined && req.body !== ""
+        ? Buffer.isBuffer(req.body)
+          ? req.body.toString("utf8")
+          : req.body
         : undefined;
 
     // handleRequest accepts the Node.js IncomingMessage / ServerResponse.
     // Vercel's req/res are compatible with Node's http module.
     await transport.handleRequest(req as never, res as never, parsedBody);
-  } catch (err) {
-    // Log diagnostics server-side; return a generic public error so internal
-    // exception messages, stack traces or paths never reach the browser.
-    console.error("[mcp] unhandled error:", err);
-    if (!res.headersSent) {
-      res.status(500).json({ error: "Internal server error" });
+
+    if (!res.writableEnded) {
+      sendJsonRpcError(res, 500, -32603, "Empty response from MCP transport");
     }
+  } catch (err) {
+    // Log diagnostics server-side; always return a JSON-RPC error body so
+    // the client never receives an empty response.
+    console.error("[mcp] unhandled error:", err);
+    sendJsonRpcError(res, 500, -32603, "Internal server error");
   }
 }

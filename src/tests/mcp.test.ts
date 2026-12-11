@@ -101,7 +101,7 @@ describe("Portfolio data integrity", () => {
 function isAllowedOrigin(origin: string | undefined): boolean {
   if (!origin) return true;
   const allowed = [
-    /^https:\/\/chandu-jakkula\.vercel\.app$/,
+    /^https:\/\/chandujakulaportfolio\.vercel\.app$/,
     /^http:\/\/localhost:\d+$/,
     /^http:\/\/127\.0\.0\.1:\d+$/,
     /^https:\/\/inspector\.modelcontextprotocol\.io$/,
@@ -121,7 +121,7 @@ describe("Origin validation logic", () => {
   });
 
   it("allows production domain", () => {
-    expect(isAllowedOrigin("https://chandu-jakkula.vercel.app")).toBe(true);
+    expect(isAllowedOrigin("https://chandujakulaportfolio.vercel.app")).toBe(true);
   });
 
   it("allows MCP Inspector", () => {
@@ -131,11 +131,11 @@ describe("Origin validation logic", () => {
   it("rejects unknown origins", () => {
     expect(isAllowedOrigin("https://evil.example.com")).toBe(false);
     expect(isAllowedOrigin("http://phishing.io")).toBe(false);
-    expect(isAllowedOrigin("https://chandu-jakkula.vercel.app.evil.com")).toBe(false);
+    expect(isAllowedOrigin("https://chandujakulaportfolio.vercel.app.evil.com")).toBe(false);
   });
 
   it("rejects http on production domain (must be https)", () => {
-    expect(isAllowedOrigin("http://chandu-jakkula.vercel.app")).toBe(false);
+    expect(isAllowedOrigin("http://chandujakulaportfolio.vercel.app")).toBe(false);
   });
 });
 

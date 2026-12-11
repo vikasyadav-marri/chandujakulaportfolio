@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chandu-jakkula.vercel.app/sitemap.xml
+Sitemap: https://chandujakulaportfolio.vercel.app/sitemap.xml

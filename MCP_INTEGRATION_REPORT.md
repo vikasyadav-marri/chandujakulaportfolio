@@ -8,7 +8,7 @@ This portfolio exposes a live Model Context Protocol (MCP) server at `/api/mcp` 
 
 | Property | Value |
 |---|---|
-| URL | `https://chandu-jakkula.vercel.app/api/mcp` (replace with final deployed URL) |
+| URL | `https://chandujakulaportfolio.vercel.app/api/mcp` |
 | Method | `POST` |
 | Protocol | MCP Streamable HTTP (JSON-RPC 2.0) |
 | Content-Type | `application/json` |
@@ -29,7 +29,7 @@ This portfolio exposes a live Model Context Protocol (MCP) server at `/api/mcp` 
   "mcpServers": {
     "chandu-jakkula-portfolio": {
       "type": "http",
-      "url": "https://chandu-jakkula.vercel.app/api/mcp"
+      "url": "https://chandujakulaportfolio.vercel.app/api/mcp"
     }
   }
 }

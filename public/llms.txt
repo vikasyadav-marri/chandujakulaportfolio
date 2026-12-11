@@ -12,7 +12,7 @@ Based in Karimnagar, Telangana, India. Seeking a Backend Developer Internship or
 ## MCP Server
 
 This portfolio exposes a live Model Context Protocol (MCP) server.
-Endpoint: https://chandu-jakkula.vercel.app/api/mcp
+Endpoint: https://chandujakulaportfolio.vercel.app/api/mcp
 Transport: Streamable HTTP (stateless, JSON-RPC 2.0)
 Protocol version: 2024-11-05
 
@@ -24,7 +24,7 @@ Available tools:
 - get_skills: Skill groups by category and engineering capabilities
 - get_certifications: Certification list
 
-Playground: https://chandu-jakkula.vercel.app/mcp
+Playground: https://chandujakulaportfolio.vercel.app/mcp
 
 ## Projects
 - Library Management System (Spring Boot, Spring Data JPA (Hibernate), MySQL, REST API): 10+ REST APIs, DTO pattern, entity-to-DTO mapping, Jakarta Bean Validation, author/category search, dynamic title/price sorting, global exception handling, strict Controller/Service/Repository/DTO/Mapper/Exception Handling layers.

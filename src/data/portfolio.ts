@@ -20,8 +20,7 @@ export const profile = {
     linkedin: "https://www.linkedin.com/in/chandu-jakkula",
     resume: "/resume.pdf",
   },
-  // TODO: Update with final deployed production URL once live on Vercel.
-  canonicalUrl: "https://chandu-jakkula.vercel.app",
+  canonicalUrl: "https://chandujakulaportfolio.vercel.app",
   mcpServerName: "chandu-jakkula-portfolio",
   openTo: "Seeking a Backend Developer Internship or Entry-Level Java Developer role",
   portrait: "/chandu.webp",
